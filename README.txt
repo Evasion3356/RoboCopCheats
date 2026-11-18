@@ -75,7 +75,7 @@ MENU
     - The secrets and police work the end-of-level grade counts (e.g. "OCP Bank secret
       #1 found", "Bank Intruder arrested"), marked Found or Missing for your current save.
       Your current chapter is shown first; it updates as you play.
-    - Missing items that are at one spot (most secrets) can be clicked ("set waypoint")
+    - Missing items that are at one spot (most secrets) can be clicked ("- waypoint")
       to put the game's waypoint marker on them. It disappears when you reach it, or use
       "Remove waypoint". It only works in that chapter, once the game has loaded that area.
       Items about a whole area (e.g. "All hostages saved") have no waypoint.

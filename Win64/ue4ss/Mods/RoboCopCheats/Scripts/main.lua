@@ -1263,7 +1263,7 @@ local EVAL_CHAPTERS = {
         { "L09_PoliceWork_01", POLICE, "The challenge against SWAT Team won" },
         { "L09_PoliceWork_02", POLICE, "Bank Intruder arrested" } } },
     { title = "11 - Downtown / 12 - Juneberry Mall", maps = { "^L11_", "^L12_" }, items = {
-        { "L11_Secret_01", SECRET, "Downtown secret found" },
+        { "L11_Secret_01", SECRET, "Downtown secret found (Storage Area)" },
         { "L11_Secret_02", SECRET, "Juneberry Mall secret found" },
         { "L11_PoliceWork_01", POLICE, "All Courthouse hostages saved" },
         { "L11_PoliceWork_02", POLICE, "Samantha's belongings recovered" } } },
@@ -1299,9 +1299,14 @@ local WAYPOINT_TARGETS = {
     -- ItemLooted of either loot item (same DoOnce gate)
     L09_Secret_02 = { MapActor("L09_BankHeist/L09_BankHeist_GameplayPart4", "B_LootItem_C_0"),
                       MapActor("L09_BankHeist/L09_BankHeist_GameplayPart4", "B_LootItem_C_1") },
+    -- Storage area interior: the painting scan ("PAINTING ALREADY SEEN ELSEWHERE")
+    L11_Secret_01 = { MapActor("L11_OpenCity/L11_Interiors/L11_INT_StorageArea/L11_INT_StorageArea_Gameplay", "BP_InvestigationHelper_C_2") },
+    -- Courthouse hostages: no single actor sets it (all 3 alive when the main courtroom
+    -- count area is cleared). Inside the courthouse: that courtroom; on the street: the
+    -- courthouse entrance (its fast-travel door).
+    L11_PoliceWork_01 = { MapActor("L03_OpenCity/L03_Interiors/L03_INT_Courthouse/L03_INT_Courthouse_Gameplay", "B_CountArea_MainCourtroom"),
+                          MapActor("L11_OpenCity/L11_OpenCity_Gameplay", "BP_FastTravel_Courthouse_0") },
     L11_Secret_02 = { MapActor("L12_HauntedMall/L12_HauntedMall_Gameplay", "BP_InvestigationHelper_C_1") },
-    -- InteractionFinished
-    L11_PoliceWork_02 = { MapActor("L11_OpenCity/L11_OpenCity_Gameplay", "B_InteractionHelper_C_567") },
     L17_Secret_01 = { MapActor("L17_Prison/L17_Prison_GameplayMainFlow", "BP_InvestigationHelper_C_1") },
     -- OnTaken
     L17_Secret_02 = { MapActor("L17_Prison/L17_Prison_GameplayMainFlow", "B_ArchiveIndexItem_C_1") },
@@ -1328,8 +1333,23 @@ local function CurrentMapName()
     return name
 end
 
+-- Interiors whose own name points at another chapter. Checked before the chapter patterns:
+-- the Courthouse map is named L03_ but only sets an L11 flag (courthouse hostages); the
+-- L19_INT_ interiors set the "20 - Downtown" flags (fish shop, hotel).
+local MAP_CHAPTER_OVERRIDES = {
+    { "^L03_INT_Courthouse", "11 - Downtown / 12 - Juneberry Mall" },
+    { "^L19_INT_", "20 - Downtown" },
+}
+
 local function ChapterForMap(map)
     if not map then return nil end
+    for _, o in ipairs(MAP_CHAPTER_OVERRIDES) do
+        if map:find(o[1]) then
+            for _, ch in ipairs(EVAL_CHAPTERS) do
+                if ch.title == o[2] then return ch end
+            end
+        end
+    end
     for _, ch in ipairs(EVAL_CHAPTERS) do
         for _, pat in ipairs(ch.maps) do
             if map:find(pat) then return ch end
@@ -2100,7 +2120,7 @@ local function ChecklistEntries(t, c, withWaypoints)
     table.insert(t, { string.format("%s: %d/%d", c.chapter.title, c.found, #c.items), nil })
     for _, it in ipairs(c.items) do
         if withWaypoints and it.found == false and it.waypoint then
-            table.insert(t, { ChecklistMark(it.found) .. it.text .. "  - set waypoint",
+            table.insert(t, { ChecklistMark(it.found) .. it.text .. " - waypoint",
                               function() PlaceWaypoint(it.flag, it.text) end })
         else
             table.insert(t, { ChecklistMark(it.found) .. it.text, nil })

@@ -6,6 +6,19 @@ workflow takes each version's notes from its `## [X.Y]` section.
 
 ## [Unreleased]
 
+### Added
+- Waypoints for "Downtown secret found" (Storage Area) and "All Courthouse
+  hostages saved" (the courthouse entrance, or the main courtroom once inside).
+
+### Changed
+- Shorter waypoint link ("- waypoint") so long lines fit in the pause menu.
+- Removed the waypoint for "Samantha's belongings recovered" (it only pointed
+  at where you hand the box in, which the quest already marks).
+
+### Fixed
+- Inside the Courthouse, the hotel and the fish shop, the Secrets page now
+  shows the right chapter as the current one.
+
 ## [1.2] - 2026-11-16
 
 ### Added
