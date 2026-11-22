@@ -106,5 +106,6 @@ Goal: an in-game way (clickable menu + hotkeys/console) to spawn weapons **with 
 - [ ] Later ideas: melee via `Backpack:SetMeleeWeapon` with the DLC1 `WP_MeleeWeapon_BaseballBat_Child` / `WP_MeleeWeapon_Hammer` (signature unknown; dump it first).
 
 ## Working rules
+- **main.lua is at ~199 of Lua's 200 locals per chunk** (2026-11-22). New top-level state goes into an existing or grouped table (e.g. `QuestGate`), not new `local`s. Count: `grep -E "^local " main.lua | sed -E 's/^local (function )?//; s/[=(].*//' | awk -F, '{n+=NF} END{print n}'`. Syntax check: LuaJIT can't parse the 5.4 bitwise ops, so replace them first (see the 2026-11-22 session) and run `luajit -bl`.
 - Edit files here (`Win64/`, `cpp/`), then copy to the game folder to test (game folder is under Program Files).
 - Don't trust asset/function names from memory — grep the manifest or the F6 dump.

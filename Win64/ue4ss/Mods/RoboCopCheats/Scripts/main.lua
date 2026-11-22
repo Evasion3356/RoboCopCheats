@@ -1336,13 +1336,12 @@ end
 -- Interiors whose own name points at another chapter. Checked before the chapter patterns:
 -- the Courthouse map is named L03_ but only sets an L11 flag (courthouse hostages); the
 -- L19_INT_ interiors set the "20 - Downtown" flags (fish shop, hotel).
-local MAP_CHAPTER_OVERRIDES = {
-    { "^L03_INT_Courthouse", "11 - Downtown / 12 - Juneberry Mall" },
-    { "^L19_INT_", "20 - Downtown" },
-}
-
 local function ChapterForMap(map)
     if not map then return nil end
+    local MAP_CHAPTER_OVERRIDES = {
+        { "^L03_INT_Courthouse", "11 - Downtown / 12 - Juneberry Mall" },
+        { "^L19_INT_", "20 - Downtown" },
+    }
     for _, o in ipairs(MAP_CHAPTER_OVERRIDES) do
         if map:find(o[1]) then
             for _, ch in ipairs(EVAL_CHAPTERS) do
@@ -1356,6 +1355,41 @@ local function ChapterForMap(map)
         end
     end
     return nil
+end
+
+-- Items that only count during a side quest. The courthouse hostages are in
+-- OB_L11_SQ_Courthouse, which L11_OpenCity_Gameplay activates partway through chapter 11
+-- (Be Kind Rewind, at "Find Pickles"); it also opens the courthouse door then. Setting the
+-- waypoint before the quest starts, or after it's over, shows why instead.
+-- One table (not separate locals): main.lua is close to Lua's 200-locals-per-chunk limit.
+local QuestGate = {
+    flags = {
+        L11_PoliceWork_01 = { quest = "/Game/Quests/L11_OpenCity_Quests/OB_L11_SQ_Courthouse.OB_L11_SQ_Courthouse_C",
+                              notStarted = "Courthouse quest not started yet: continue Be Kind Rewind until \"Find Pickles\".",
+                              over = "The Courthouse quest is already over; this can't be changed any more." },
+    },
+    seen = {},
+}
+
+-- "active", "done" or "not started" (also when the quest class isn't loaded: outside its
+-- chapter it hasn't started yet, and once the chapter is over the flag is final anyway).
+function QuestGate.state(classPath)
+    local cls = StaticFindObject(classPath)
+    if not valid(cls) then return "not started" end
+    local q = nil
+    pcall(function() q = UEHelpers.GetWorld().GameState.ObjectivesManager:GetObjective(cls) end)
+    if not valid(q) then return "not started" end
+    local okC, done = pcall(function() return q:IsCompleted() end)
+    local okA, active = pcall(function() return q:IsActive() end)
+    local result = (okC and done == true) and "done" or (okA and active == true) and "active" or "not started"
+    -- Log each change (with the raw state enum) so a failed quest's values can be checked.
+    if QuestGate.seen[classPath] ~= result then
+        QuestGate.seen[classPath] = result
+        local okS, raw = pcall(function() return q:GetObjectiveState() end)
+        Log(string.format("Quest %s: %s (IsCompleted=%s IsActive=%s state=%s)", classPath:match("([^.]+)$"),
+            result, tostring(done), tostring(active), okS and tostring(raw) or "?"))
+    end
+    return result
 end
 
 -- { chapters = { { chapter, current, found = n, items = { { text, kind, found (bool|nil) } } } } }
@@ -1413,6 +1447,12 @@ local function FindWaypointTarget(flag)
 end
 
 local function PlaceWaypoint(flag, label)
+    local gate = QuestGate.flags[flag]
+    if gate then
+        local state = QuestGate.state(gate.quest)
+        if state == "not started" then Notify(gate.notStarted) return end
+        if state == "done" then Notify(gate.over) return end
+    end
     local target = FindWaypointTarget(flag)
     if not target then
         Notify("Can't place that waypoint here. Go to that chapter (or closer to that area) first.")

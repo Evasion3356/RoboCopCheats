@@ -10,6 +10,9 @@ workflow takes each version's notes from its `## [X.Y]` section.
 - Waypoints for "Downtown secret found" (Storage Area) and "All Courthouse
   hostages saved" (the courthouse entrance, or the main courtroom once inside).
 
+- Setting the Courthouse hostages waypoint before its side quest starts (Be
+  Kind Rewind, at "Find Pickles") or after it's over now says why instead.
+
 ### Changed
 - Shorter waypoint link ("- waypoint") so long lines fit in the pause menu.
 - Removed the waypoint for "Samantha's belongings recovered" (it only pointed
