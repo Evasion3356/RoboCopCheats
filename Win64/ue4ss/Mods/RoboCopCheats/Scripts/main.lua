@@ -812,9 +812,20 @@ local function GiveBoard(row)
             -- Confirmed 2026-11-13: GlobalFunctionLibrary::AddWeaponUpgradeBoardToPlayer(
             --   Object WorldContextObject, DataTableRowHandle BoardHandle), static.
             -- Any Object matches WorldContextObject, so try the player pawn first.
+            -- A WorldContextObject takes any UObject, so it doesn't need the class check
+            -- (2026-12-06, L05: GetPropertyClass gave nothing for it, so the check rejected
+            -- every candidate; passing the pawn without it gave all Tier6 boards).
+            local anyObject = n == "worldcontextobject"
             local pick = nil
             for _, cand in ipairs({ pawn, pc, bp, dt }) do
-                if valid(cand) and p.class and cand:IsA(p.class) then pick = cand break end
+                if valid(cand) and (anyObject or (valid(p.class) and cand:IsA(p.class))) then pick = cand break end
+            end
+            if not pick then
+                local cn = "<none>"
+                pcall(function() cn = p.class:GetFullName() end)
+                Log(string.format("%s: %s class=%s pawn=%s pc=%s backpack=%s table=%s picked=%s", BOARD_FUNC, p.name, cn,
+                    tostring(valid(pawn)), tostring(valid(pc)), tostring(valid(bp)), tostring(valid(dt)),
+                    pick and pick:GetFullName() or "nothing"))
             end
             if not pick then Notify(BOARD_FUNC .. ": don't know what to pass for " .. p.name) return end
             table.insert(args, pick)
@@ -1295,6 +1306,20 @@ local WAYPOINT_TARGETS = {
     -- InvestigationFinished of this helper sets the flag
     L01_Secret_01 = { MapActor("L01_Prologue/L01_PrologueTVstation_Gameplay", "BP_InvestigationHelper_C_2") },
     L01_Secret_02 = { MapActor("L01_Prologue/L01_PrologueTVstation_Gameplay", "BP_InvestigationHelper_C_3") },
+    -- Chapter 3 (decompiled 2026-12-06). Interior clue scans: the scan inside, or the
+    -- interior's street door while outside (the interior map isn't loaded then).
+    L03_Secret_01 = { MapActor("L03_OpenCity/L03_Interiors/L03_INT_ArcadeSaloon/L03_INT_ArcadeSaloon_Gameplay_TEST", "BP_InvestigationHelper_C_2"),
+                      MapActor("L03_OpenCity/L03_OpenCity_Gameplay", "BP_FastTravel_ArcadeSaloon") },
+    L03_Secret_02 = { MapActor("L03_OpenCity/L03_Interiors/L03_INT_TenementChase/L03_INT_TenementChase_Gameplay", "BP_InvestigationHelper_C_2"),
+                      MapActor("L03_OpenCity/L03_OpenCity_Gameplay", "BP_FastTravel_TenementChase") },
+    -- Set when the dialogue with CH_FriendlyTalking_GraffitiArtist1End (where the event
+    -- ends) finishes; the event starts at CH_FriendlyTalking_GraffitiArtist.
+    L03_PoliceWork_01 = { MapActor("L03_OpenCity/L03_OpenCity_Gameplay", "CH_FriendlyTalking_GraffitiArtist"),
+                          MapActor("L03_OpenCity/L03_OpenCity_Gameplay", "CH_FriendlyTalking_GraffitiArtist1End") },
+    -- Grocery store: set only after the "Option2" cutscene (BP_CutsceneTrigger_C_9), which
+    -- the dialogue with CH_FriendlyTalking_C_17 plays depending on L03_EV_Grocery.PunkChoice.
+    L03_PoliceWork_02 = { MapActor("L03_OpenCity/L03_OpenCity_Gameplay", "CH_FriendlyTalking_C_17"),
+                          MapActor("L03_OpenCity/L03_OpenCity_Gameplay", "BP_CutsceneTrigger_C_9") },
     L09_Secret_01 = { MapActor("L09_BankHeist/L09_BankHeist_Gameplay", "BP_InvestigationHelper_C_1") },
     -- ItemLooted of either loot item (same DoOnce gate)
     L09_Secret_02 = { MapActor("L09_BankHeist/L09_BankHeist_GameplayPart4", "B_LootItem_C_0"),

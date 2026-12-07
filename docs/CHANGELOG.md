@@ -9,9 +9,16 @@ workflow takes each version's notes from its `## [X.Y]` section.
 ### Added
 - Waypoints for "Downtown secret found" (Storage Area) and "All Courthouse
   hostages saved" (the courthouse entrance, or the main courtroom once inside).
+- Waypoints for all four chapter 3 (Downtown) lines: Arcade Owner connections
+  and the warning note for Maurice (the arcade / tenement door outside, the
+  clue itself once inside), the graffiti artist and the grocery store.
 
 - Setting the Courthouse hostages waypoint before its side quest starts (Be
   Kind Rewind, at "Find Pickles") or after it's over now says why instead.
+
+### Fixed
+- Giving upgrade boards could fail with "don't know what to pass for
+  WorldContextObject".
 
 ### Changed
 - Shorter waypoint link ("- waypoint") so long lines fit in the pause menu.
