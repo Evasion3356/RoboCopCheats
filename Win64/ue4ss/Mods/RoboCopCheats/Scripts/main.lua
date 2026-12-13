@@ -42,7 +42,7 @@
 
 local UEHelpers = require("UEHelpers")
 
-local MOD_VERSION = "1.2"
+local MOD_VERSION = "1.3"
 -- Research/debug hotkeys and console commands. Off in releases.
 local DEV_TOOLS = false
 
@@ -1320,6 +1320,13 @@ local WAYPOINT_TARGETS = {
     -- the dialogue with CH_FriendlyTalking_C_17 plays depending on L03_EV_Grocery.PunkChoice.
     L03_PoliceWork_02 = { MapActor("L03_OpenCity/L03_OpenCity_Gameplay", "CH_FriendlyTalking_C_17"),
                           MapActor("L03_OpenCity/L03_OpenCity_Gameplay", "BP_CutsceneTrigger_C_9") },
+    -- Steel Mill (decompiled 2026-12-06; the map needs kismet-analyzer with a bigger stack).
+    -- Briggs' squad car: InvestigationFinished of this crime scene scan.
+    L06_Secret_01 = { MapActor("L06_SteelMill/L06_SteelMill_Gameplay", "BP_CSI_Initializer_C_1") },
+    -- Intoxicated hostage in the Tunnels interior (DialogueFinishedImmediete); outside,
+    -- the Tunnels door.
+    L06_PoliceWork_02 = { MapActor("L06_SteelMill/L06_Interiors/L06_INT_Tunnels/L06_INT_Tunnels_Gameplay", "CH_FriendlyTalking_2"),
+                          MapActor("L06_SteelMill/L06_SteelMill_Gameplay", "BP_FastTravel_Internal_Tunnels") },
     L09_Secret_01 = { MapActor("L09_BankHeist/L09_BankHeist_Gameplay", "BP_InvestigationHelper_C_1") },
     -- ItemLooted of either loot item (same DoOnce gate)
     L09_Secret_02 = { MapActor("L09_BankHeist/L09_BankHeist_GameplayPart4", "B_LootItem_C_0"),

@@ -1,4 +1,4 @@
-RoboCop Cheats v1.2 - for RoboCop: Rogue City (Steam)
+RoboCop Cheats v1.3 - for RoboCop: Rogue City (Steam)
 =====================================================
 
 A clickable in-game menu (plus hotkeys and console commands) to give yourself:
